@@ -44,7 +44,7 @@ def class_eval(net_ensemble, data_loader, to_file=False, single=None):
         single.eval()
         
     net_ensemble.to_eval() # Set the models in ensemble net to eval mode
-    loss_BCE = torch.nn.BCELoss()
+    loss_BCE = torch.nn.BCEWithLogitsLoss()
     
     y_true = []
     y_pred = []
@@ -66,10 +66,11 @@ def class_eval(net_ensemble, data_loader, to_file=False, single=None):
                 
         prob = 1 / (1 + torch.exp(-pred))
         
-        pred = torch.sign(pred)
-        pred[pred==-1] = 0.
         target = (target + 1) / 2
         loss += loss_BCE(pred, target).item()
+
+        pred = torch.sign(pred)
+        pred[pred==-1] = 0.
         
         pred = pred.squeeze()
         pred = pred.cpu().numpy().tolist()
